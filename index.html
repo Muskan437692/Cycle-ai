@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYRASENSE - AI-Powered Menstrual Health</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Dexie for Privacy-First Local DB -->
+    <script src="https://unpkg.com/dexie@latest/dist/dexie.js"></script>
+    
+    <!-- Include Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <span class="material-symbols-rounded logo-icon">spa</span>
+                <h1>CYRASENSE</h1>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-target="dashboard">
+                    <span class="material-symbols-rounded">dashboard</span>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-target="calendar">
+                    <span class="material-symbols-rounded">calendar_month</span>
+                    <span>Calendar & Log</span>
+                </button>
+                <button class="nav-item" data-target="wellness">
+                    <span class="material-symbols-rounded">self_improvement</span>
+                    <span>Yoga & Wellness</span>
+                </button>
+                <button class="nav-item" data-target="pcos-analysis">
+                    <span class="material-symbols-rounded">health_metrics</span>
+                    <span>Risk Analysis</span>
+                </button>
+            </nav>
+            
+            <div class="privacy-badge">
+                <span class="material-symbols-rounded">lock</span>
+                <p>Local-First. Private.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view active">
+                <header class="view-header">
+                    <h2>Hello, User</h2>
+                    <p>Welcome to your personalized wellness overview.</p>
+                </header>
+                
+                <div class="bento-grid">
+                    <div class="bento-box cycle-status">
+                        <div class="status-ring">
+                            <h3 id="cycle-day">Day 14</h3>
+                            <p>Ovulation Phase</p>
+                        </div>
+                        <div class="status-info">
+                            <p>Next Period in: <strong>14 Days</strong></p>
+                            <p>Current Mood: <span id="dash-mood" class="tag mood-tag">Calm</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="bento-box ai-insight">
+                        <h3><span class="material-symbols-rounded">psychology</span> CYRA Insight</h3>
+                        <p id="dashboard-insight">You're in your Ovulation phase. Expect higher energy levels. Make sure to stay hydrated today!</p>
+                        <button class="btn btn-outline" onclick="openChat()">Talk to CYRA</button>
+                    </div>
+                    
+                    <div class="bento-box stats-box">
+                        <h3>Symptom History</h3>
+                        <canvas id="symptomsChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendar & Logger View -->
+            <section id="calendar" class="view hidden">
+                <header class="view-header">
+                    <h2>Calendar & Tracker</h2>
+                    <p>Log your daily symptoms and moods.</p>
+                </header>
+                
+                <div class="tracker-layout">
+                    <!-- Fake Calendar UI for layout purposes -->
+                    <div class="calendar-panel glass-panel">
+                        <div class="calendar-header">
+                            <button class="icon-btn"><span class="material-symbols-rounded">chevron_left</span></button>
+                            <h3>October 2026</h3>
+                            <button class="icon-btn"><span class="material-symbols-rounded">chevron_right</span></button>
+                        </div>
+                        <div class="calendar-grid" id="calendar-grid">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    
+                    <!-- Symptom Logger -->
+                    <div class="logger-panel glass-panel">
+                        <h3>Log for Today</h3>
+                        
+                        <div class="log-section">
+                            <h4>Mood</h4>
+                            <div class="pill-group" id="mood-selector">
+                                <button class="pill" data-type="mood" data-val="Happy">Happy</button>
+                                <button class="pill" data-type="mood" data-val="Anxious">Anxious</button>
+                                <button class="pill" data-type="mood" data-val="Irritable">Irritable</button>
+                                <button class="pill" data-type="mood" data-val="Sad">Sad</button>
+                            </div>
+                        </div>
+
+                        <div class="log-section">
+                            <h4>Symptoms</h4>
+                            <div class="pill-group" id="symptom-selector">
+                                <button class="pill" data-type="symp" data-val="Cramps">Stomach Cramps</button>
+                                <button class="pill" data-type="symp" data-val="BreastPain">Breast Pain</button>
+                                <button class="pill" data-type="symp" data-val="Vomiting">Vomiting</button>
+                                <button class="pill" data-type="symp" data-val="HairGrowth">Unwanted Hair Growth</button>
+                                <button class="pill" data-type="symp" data-val="Infection">Vaginal Infection Risk</button>
+                                <button class="pill" data-type="symp" data-val="Bloating">Bloating</button>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary full-width" id="save-log-btn">Save Daily Log</button>
+                        <p id="save-status" class="status-msg"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Wellness Yoga View -->
+            <section id="wellness" class="view hidden">
+                <header class="view-header">
+                    <h2>Wellness & Yoga Hub</h2>
+                    <p>Curated physical exercises based on your cycle phase.</p>
+                </header>
+                
+                <div class="wellness-grid">
+                    <div class="video-card glass-panel">
+                        <img src="file:///C:/Users/Admin/.gemini/antigravity/brain/aba9ade7-84da-4e5b-aaa3-013545d2690a/yoga_thumbnail_1_1774920623725.png" alt="Menstrual Phase Yoga" class="video-thumb">
+                        <div class="video-info">
+                            <span class="tag phase-tag">Menstrual Phase</span>
+                            <h3>Gentle Flow for Cramp Relief</h3>
+                            <p>15-min sequence to relieve pelvic floor tension and stomach pain.</p>
+                            <button class="btn btn-primary small"><span class="material-symbols-rounded">play_arrow</span> Watch</button>
+                        </div>
+                    </div>
+
+                    <div class="video-card glass-panel">
+                        <img src="file:///C:/Users/Admin/.gemini/antigravity/brain/aba9ade7-84da-4e5b-aaa3-013545d2690a/yoga_thumbnail_2_1774920673013.png" alt="PCOS Relief Yoga" class="video-thumb">
+                        <div class="video-info">
+                            <span class="tag condition-tag">PCOS Support</span>
+                            <h3>Metabolism Boosting Sequence</h3>
+                            <p>20-min active flow aimed at hormonal balance for PCOS management.</p>
+                            <button class="btn btn-primary small"><span class="material-symbols-rounded">play_arrow</span> Watch</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PCOS / ML Risk Analysis View -->
+            <section id="pcos-analysis" class="view hidden">
+                <header class="view-header">
+                    <h2>Risk Detection ML Engine</h2>
+                    <p>AI-driven time-series analysis of your symptoms for early detection.</p>
+                </header>
+                
+                <div class="analysis-panel glass-panel">
+                    <div class="risk-score">
+                        <div class="score-circle">
+                            <h2 id="pcos-score">18%</h2>
+                            <span>Risk Score</span>
+                        </div>
+                        <div class="score-details">
+                            <h3>Low Risk of PCOS</h3>
+                            <p>Based on 30 days of synthetic data modeling. We track irregular periods, hirsutism (unwanted hair growth), and severe acne via Time-Series processing.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="alert-box">
+                        <span class="material-symbols-rounded">verified_user</span>
+                        <p>Privacy Preservation active. All Model Inference runs locally in your browser. Raw symptom logs never leave your device.</p>
+                    </div>
+                    
+                    <button class="btn btn-primary" id="run-inference-btn">Run New Analysis</button>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- Floating Chatbot Widget -->
+        <div class="chat-widget hidden" id="cyra-chat">
+            <div class="chat-header">
+                <div>
+                    <h4>CYRA AI</h4>
+                    <span>Hormone Health Expert</span>
+                </div>
+                <button class="icon-btn" onclick="openChat()"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                <div class="message ai-msg">
+                    Hi! I am CYRA. I can help answer questions about your symptoms, mood patterns, and menstrual cycle. 
+                </div>
+            </div>
+            
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Ask finding relief..."><button class="btn btn-primary" id="send-btn" onclick="sendMessage()"><span class="material-symbols-rounded">send</span></button>
+            </div>
+        </div>
+        
+        <button class="floating-fab" id="fab-chat" onclick="openChat()">
+            <span class="material-symbols-rounded">smart_toy</span>
+        </button>
+
+    </div>
+
+    <!-- Main Logic -->
+    <script src="script.js"></script>
+</body>
+</html>
